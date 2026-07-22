@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Control — Agro Tendencias / FINAGRO</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjI0IiBmaWxsPSIjMGQxNzEwIi8+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2ZhNjUwIiBzdHJva2Utd2lkdGg9IjQiLz48dGV4dCB4PSI1MCIgeT0iNjgiIGZvbnQtc2l6ZT0iNTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPvCfjL48L3RleHQ+PC9zdmc+">
+<link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjI0IiBmaWxsPSIjMGQxNzEwIi8+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2ZhNjUwIiBzdHJva2Utd2lkdGg9IjQiLz48dGV4dCB4PSI1MCIgeT0iNjgiIGZvbnQtc2l6ZT0iNTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPvCfjL48L3RleHQ+PC9zdmc+">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#0a0f0c;
+    --bg-void-2:#0d1710;
+    --glass:rgba(255,255,255,0.055);
+    --glass-strong:rgba(255,255,255,0.09);
+    --border-glass:rgba(255,255,255,0.10);
+    --border-glass-hover:rgba(255,255,255,0.22);
+    --text-primary:#f2f0e6;
+    --text-secondary:#96a094;
+    --text-dim:#5d675c;
+    --c-erp:#7fa650;
+    --c-finagro:#d4a657;
+    --c-dash:#5fb8a8;
+    --c-personal:#b98bd1;
+    --c-otros:#8a93a6;
+    --danger:#d16b5c;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    background:var(--bg-void);
+    color:var(--text-primary);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+  /* ambient glass blobs */
+  .blob{
+    position:fixed;
+    border-radius:50%;
+    filter:blur(90px);
+    opacity:0.35;
+    z-index:0;
+    pointer-events:none;
+  }
+  .blob-1{width:520px;height:520px;background:var(--c-erp);top:-160px;left:-120px;animation:drift1 26s ease-in-out infinite;}
+  .blob-2{width:460px;height:460px;background:var(--c-finagro);bottom:-180px;right:-100px;animation:drift2 32s ease-in-out infinite;}
+  .blob-3{width:380px;height:380px;background:var(--c-dash);top:40%;left:55%;animation:drift3 38s ease-in-out infinite;opacity:0.22;}
+  @keyframes drift1{0%,100%{transform:translate(0,0);}50%{transform:translate(60px,40px);}}
+  @keyframes drift2{0%,100%{transform:translate(0,0);}50%{transform:translate(-50px,-30px);}}
+  @keyframes drift3{0%,100%{transform:translate(0,0);}50%{transform:translate(-40px,50px);}}
+
+  .scene{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:40px 28px 80px;}
+
+  /* header */
+  .topbar{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    flex-wrap:wrap;gap:20px;
+    margin-bottom:14px;
+  }
+  .eyebrow{
+    display:inline-block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--c-finagro);
+    margin-bottom:10px;
+  }
+  .eyebrow .sl{color:var(--text-dim);margin:0 6px;}
+  h1.title{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:clamp(2.1rem,4.6vw,3.4rem);
+    letter-spacing:-0.02em;
+    line-height:1.02;
+    color:var(--text-primary);
+  }
+  .role{
+    display:inline-flex;align-items:center;gap:8px;
+    margin-top:12px;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-secondary);
+    font-weight:600;
+  }
+  .role::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c-erp);box-shadow:0 0 8px var(--c-erp);}
+
+  .status{display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+  .clock{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;color:var(--text-secondary);
+    text-align:right;
+  }
+  .clock .date{display:block;font-size:11px;color:var(--text-dim);text-transform:capitalize;}
+  .conn{
+    display:flex;align-items:center;gap:7px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.05em;
+    color:var(--text-secondary);
+    padding:5px 12px;
+    border:1px solid var(--border-glass);
+    border-radius:20px;
+    background:var(--glass);
+  }
+  .conn .dot{width:7px;height:7px;border-radius:50%;background:var(--c-finagro);}
+  .conn.connected .dot{background:var(--c-erp);box-shadow:0 0 8px var(--c-erp);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+  /* signature signal line */
+  .signal{
+    height:2px;width:100%;
+    margin:24px 0 32px;
+    background:linear-gradient(90deg,transparent,var(--c-erp),var(--c-finagro),var(--c-dash),transparent);
+    background-size:200% 100%;
+    animation:shimmer 6s linear infinite;
+    opacity:.55;
+  }
+  @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+  /* toolbar */
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+    margin-bottom:26px;
+  }
+  input#search{
+    flex:1;min-width:200px;
+    background:var(--glass);
+    border:1px solid var(--border-glass);
+    border-radius:12px;
+    padding:11px 16px;
+    color:var(--text-primary);
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    outline:none;
+    backdrop-filter:blur(14px);
+  }
+  input#search::placeholder{color:var(--text-dim);}
+  input#search:focus{border-color:var(--border-glass-hover);}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;
+    background:var(--glass);
+    border:1px solid var(--border-glass);
+    border-radius:12px;
+    padding:11px 16px;
+    color:var(--text-primary);
+    font-family:'Inter',sans-serif;
+    font-size:13px;font-weight:600;
+    cursor:pointer;
+    backdrop-filter:blur(14px);
+    transition:border-color .2s,transform .15s,background .2s;
+    white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--border-glass-hover);transform:translateY(-1px);}
+  .btn:active{transform:translateY(0);}
+  .btn-primary{background:linear-gradient(135deg,rgba(127,166,80,.28),rgba(212,166,87,.22));border-color:rgba(127,166,80,.4);}
+  .btn-ghost{background:transparent;}
+  .btn-favs{border-color:rgba(212,166,87,.4);}
+
+  .chips{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.04em;
+    padding:7px 13px;border-radius:20px;
+    border:1px solid var(--border-glass);
+    color:var(--text-secondary);
+    cursor:pointer;
+    background:var(--glass);
+    transition:all .15s;
+    user-select:none;
+  }
+  .chip.active{color:var(--bg-void);background:var(--text-primary);border-color:var(--text-primary);font-weight:600;}
+
+  /* grid */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    gap:16px;
+  }
+  .card{
+    position:relative;
+    background:var(--glass);
+    border:1px solid var(--border-glass);
+    border-radius:18px;
+    padding:20px 18px 16px;
+    backdrop-filter:blur(18px) saturate(140%);
+    cursor:pointer;
+    overflow:hidden;
+    transition:transform .18s ease,border-color .18s ease,background .18s ease;
+    min-height:130px;
+    display:flex;flex-direction:column;
+    justify-content:space-between;
+  }
+  .card::before{
+    content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+    background:var(--cat-color,var(--c-otros));
+  }
+  .card:hover{
+    transform:translateY(-3px);
+    border-color:var(--border-glass-hover);
+    background:var(--glass-strong);
+  }
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .card-icon{font-size:24px;line-height:1;}
+  .card-actions{display:flex;gap:4px;opacity:0;transition:opacity .15s;}
+  .card:hover .card-actions{opacity:1;}
+  .icon-btn{
+    width:26px;height:26px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--border-glass);
+    color:var(--text-secondary);
+    font-size:12px;cursor:pointer;
+  }
+  .icon-btn:hover{background:rgba(255,255,255,.14);color:var(--text-primary);}
+  .icon-btn.pinned{color:var(--c-finagro);border-color:rgba(212,166,87,.5);}
+  .card-name{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;font-size:15.5px;
+    margin-top:12px;color:var(--text-primary);
+    line-height:1.25;
+  }
+  .card-url{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;color:var(--text-dim);
+    margin-top:6px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;}
+  .cat-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--cat-color,var(--c-otros));
+    background:color-mix(in srgb, var(--cat-color,var(--c-otros)) 16%, transparent);
+    padding:3px 9px;border-radius:20px;
+  }
+  .pin-star{font-size:12px;color:var(--c-finagro);}
+
+  /* add card */
+  .card-add{
+    border-style:dashed;
+    align-items:center;justify-content:center;
+    text-align:center;
+    color:var(--text-dim);
+  }
+  .card-add:hover{color:var(--text-secondary);}
+  .card-add .plus{font-size:26px;margin-bottom:6px;}
+
+  /* empty state */
+  .empty{
+    text-align:center;padding:70px 20px;color:var(--text-dim);
+  }
+  .empty h3{font-family:'Space Grotesk',sans-serif;color:var(--text-secondary);font-size:18px;margin-bottom:8px;}
+  .empty p{font-size:13px;max-width:380px;margin:0 auto;}
+
+  /* modal */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(5,8,6,.65);
+    backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;
+    z-index:50;padding:20px;
+  }
+  .modal-backdrop[hidden]{ display:none !important; }
+  .modal{
+    width:100%;max-width:420px;
+    background:rgba(18,24,19,.85);
+    border:1px solid var(--border-glass-hover);
+    border-radius:20px;
+    padding:26px;
+    backdrop-filter:blur(24px) saturate(140%);
+    box-shadow:0 30px 60px rgba(0,0,0,.5);
+  }
+  .modal h2{
+    font-family:'Space Grotesk',sans-serif;font-size:19px;margin-bottom:18px;
+  }
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--text-secondary);margin-bottom:6px;font-weight:600;
+  }
+  .field input, .field select{
+    width:100%;background:rgba(255,255,255,.05);
+    border:1px solid var(--border-glass);border-radius:10px;
+    padding:10px 12px;color:var(--text-primary);font-family:'Inter',sans-serif;font-size:13.5px;
+    outline:none;
+  }
+  .field input:focus, .field select:focus{border-color:var(--border-glass-hover);}
+  .field-row{display:flex;gap:12px;}
+  .field-row .field{flex:1;}
+  .checkfield{display:flex;align-items:center;gap:8px;margin:16px 0 20px;}
+  .checkfield input{width:auto;}
+  .checkfield label{margin:0;text-transform:none;letter-spacing:0;font-size:13px;color:var(--text-primary);font-weight:500;}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;}
+  .btn-cancel{background:transparent;border:1px solid var(--border-glass);}
+  .btn-danger{border-color:rgba(209,107,92,.5);color:var(--danger);}
+
+  .config-status{
+    font-size:12.5px;line-height:1.55;
+    padding:11px 13px;border-radius:10px;margin:-4px 0 16px;
+    white-space:pre-line;
+  }
+  .config-status.info{background:rgba(255,255,255,.05);color:var(--text-secondary);border:1px solid var(--border-glass);}
+  .config-status.ok{background:rgba(127,166,80,.15);color:#c3e6a6;border:1px solid rgba(127,166,80,.45);}
+  .config-status.err{background:rgba(209,107,92,.15);color:#f3b6ab;border:1px solid rgba(209,107,92,.45);}
+  .btn[disabled]{opacity:.55;cursor:default;pointer-events:none;}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:rgba(18,24,19,.92);border:1px solid var(--border-glass-hover);
+    padding:12px 22px;border-radius:12px;font-size:13px;
+    backdrop-filter:blur(20px);z-index:100;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:10px;}
+
+  @media (max-width:640px){
+    .topbar{align-items:flex-start;}
+    .status{align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<div class="scene">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="eyebrow">AGRO TENDENCIAS <span class="sl">/</span> FINAGRO</span>
+      <h1 class="title">PANEL DE CONTROL</h1>
+      <div class="role">Supervisor de Almacenes</div>
+    </div>
+    <div class="status">
+      <div class="clock" id="clock">--:--<span class="date" id="dateLabel"></span></div>
+      <div class="conn" id="connBadge"><span class="dot"></span><span id="connText">Modo local</span></div>
+    </div>
+  </header>
+
+  <div class="signal"></div>
+
+  <section class="toolbar">
+    <input type="text" id="search" placeholder="Buscar aplicación…">
+    <div class="chips" id="categoryChips"></div>
+    <button class="btn btn-favs" id="btnFavorites">▶ Iniciar sesión</button>
+    <button class="btn btn-primary" id="btnAdd">+ Agregar</button>
+    <button class="btn btn-ghost" id="btnConfig">⚙</button>
+  </section>
+
+  <section class="grid" id="grid"></section>
+
+  <div class="empty" id="emptyState" hidden>
+    <h3>Aún no hay aplicaciones</h3>
+    <p>Agrega los enlaces de tus sistemas — el ERP de almacén, los tableros de food cost, tus herramientas de FINAGRO — para tenerlos todos a un clic.</p>
+  </div>
+
+</div>
+
+<!-- Modal: agregar/editar app -->
+<div class="modal-backdrop" id="appModalBackdrop" hidden>
+  <form class="modal" id="appForm">
+    <h2 id="modalTitle">Agregar aplicación</h2>
+    <input type="hidden" id="appId">
+    <div class="field">
+      <label>Nombre</label>
+      <input type="text" id="fNombre" placeholder="Almacén Leguminosas del Alba" required>
+    </div>
+    <div class="field">
+      <label>URL</label>
+      <input type="text" id="fUrl" placeholder="https://script.google.com/macros/s/..." required>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Ícono (emoji)</label>
+        <input type="text" id="fIcono" placeholder="🌱" maxlength="4">
+      </div>
+      <div class="field">
+        <label>Categoría</label>
+        <input type="text" id="fCategoria" placeholder="ERP" list="catList">
+        <datalist id="catList"></datalist>
+      </div>
+    </div>
+    <div class="checkfield">
+      <input type="checkbox" id="fAutoAbrir">
+      <label for="fAutoAbrir">Fijar — abrir automáticamente al iniciar sesión</label>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-danger" id="btnDelete" hidden>Eliminar</button>
+      <button type="button" class="btn btn-cancel" id="btnCancelApp">Cancelar</button>
+      <button type="submit" class="btn btn-primary">Guardar</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal: configuración -->
+<div class="modal-backdrop" id="configModalBackdrop" hidden>
+  <div class="modal">
+    <h2>Conectar Google Sheets</h2>
+    <div class="field">
+      <label>URL del Apps Script (Web App)</label>
+      <input type="text" id="fApiUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+    </div>
+    <p style="font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:14px;">
+      Pega aquí la URL de implementación de tu Apps Script (ver <strong>Codigo_AppsScript.gs</strong> incluido). Mientras no la configures, el panel guarda todo en este navegador.
+    </p>
+    <div class="config-status info" id="configStatus" hidden></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-danger" id="btnDisconnect">Desconectar</button>
+      <button type="button" class="btn btn-cancel" id="btnCancelConfig">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="btnSaveConfig">Guardar y conectar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const LS_APPS = 'panelControlApps';
+  const LS_API = 'panelControlApiUrl';
+  const CAT_COLORS = ['#7fa650','#d4a657','#5fb8a8','#b98bd1','#8a93a6'];
+
+  let apps = [];
+  let apiUrl = localStorage.getItem(LS_API) || '';
+  let connected = false;
+  let activeCategory = 'Todas';
+
+  const grid = document.getElementById('grid');
+  const emptyState = document.getElementById('emptyState');
+  const searchInput = document.getElementById('search');
+  const chipsWrap = document.getElementById('categoryChips');
+  const connBadge = document.getElementById('connBadge');
+  const connText = document.getElementById('connText');
+  const toast = document.getElementById('toast');
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'), 2600);
+  }
+
+  function catColor(cat){
+    if(!cat) return CAT_COLORS[4];
+    let hash = 0;
+    for(let i=0;i<cat.length;i++){ hash = cat.charCodeAt(i) + ((hash<<5)-hash); }
+    return CAT_COLORS[Math.abs(hash) % CAT_COLORS.length];
+  }
+
+  function normalizeUrl(u){
+    if(!u) return u;
+    if(!/^https?:\/\//i.test(u)) return 'https://' + u;
+    return u;
+  }
+
+  // ---------- clock ----------
+  function tick(){
+    const now = new Date();
+    const time = now.toLocaleTimeString('es-VE',{hour:'2-digit',minute:'2-digit'});
+    const date = now.toLocaleDateString('es-VE',{weekday:'long',day:'numeric',month:'long'});
+    document.getElementById('clock').innerHTML = time + '<span class="date">' + date + '</span>';
+  }
+  tick(); setInterval(tick,15000);
+
+  // ---------- persistence ----------
+  function loadLocal(){
+    try{ apps = JSON.parse(localStorage.getItem(LS_APPS) || '[]'); }catch(e){ apps = []; }
+  }
+  function saveLocal(){
+    localStorage.setItem(LS_APPS, JSON.stringify(apps));
+  }
+
+  async function fetchRemote(){
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(), 9000);
+    let res;
+    try{
+      res = await fetch(apiUrl, {signal: controller.signal});
+    }catch(err){
+      clearTimeout(timer);
+      throw new Error(err.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK');
+    }
+    clearTimeout(timer);
+    const text = await res.text();
+    let data;
+    try{ data = JSON.parse(text); }
+    catch(err){ throw new Error('NOT_JSON'); }
+    if(!res.ok){ const e = new Error('HTTP'); e.status = res.status; throw e; }
+    if(!Array.isArray(data)) throw new Error('BAD_SHAPE');
+    return data.map(row => ({
+      id: row.ID, nombre: row.Nombre, url: row.URL,
+      icono: row.Icono || '🔗', categoria: row.Categoria || 'General',
+      autoAbrir: row.AutoAbrir === 'SI'
+    }));
+  }
+
+  function friendlyConnError(e){
+    if(e.message === 'TIMEOUT') return 'La solicitud tardó más de 9 segundos y se canceló. Revisa tu conexión o vuelve a intentar.';
+    if(e.message === 'NETWORK') return 'No se pudo contactar esa URL. Verifica que esté completa y termine en /exec.';
+    if(e.message === 'NOT_JSON') return 'Google devolvió una página en lugar de datos. Causas más comunes:\n· El SHEET_ID dentro de Codigo_AppsScript.gs no es el correcto.\n· La implementación no es de tipo "Aplicación web".\n· El acceso no está en "Cualquier usuario".\n· Editaste el script pero no creaste una Nueva versión (Implementar > Gestionar implementaciones > ✎ > Nueva versión > Implementar).';
+    if(e.message === 'HTTP') return 'El servidor respondió con error ' + (e.status || '') + '.';
+    return 'No se pudo conectar. Revisa la URL e inténtalo de nuevo.';
+  }
+
+  async function postRemote(action, payload){
+    const res = await fetch(apiUrl, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({action, data: payload, id: payload && payload.id})
+    });
+    return res.json();
+  }
+
+  async function init(){
+    loadLocal();
+    if(apiUrl){
+      try{
+        apps = await fetchRemote();
+        connected = true;
+        saveLocal();
+      }catch(e){
+        connected = false;
+        showToast('No se pudo conectar a Google Sheets — usando datos locales');
+      }
+    }
+    updateConnBadge();
+    render();
+  }
+
+  function updateConnBadge(){
+    connBadge.classList.toggle('connected', connected);
+    connText.textContent = connected ? 'Google Sheets' : 'Modo local';
+  }
+
+  // ---------- render ----------
+  function render(){
+    const term = searchInput.value.trim().toLowerCase();
+    let list = apps.filter(a =>
+      (activeCategory === 'Todas' || a.categoria === activeCategory) &&
+      (a.nombre.toLowerCase().includes(term) || (a.categoria||'').toLowerCase().includes(term))
+    );
+    list.sort((a,b)=> (b.autoAbrir - a.autoAbrir) || a.nombre.localeCompare(b.nombre));
+
+    renderChips();
+
+    grid.innerHTML = '';
+    list.forEach(app => grid.appendChild(cardEl(app)));
+
+    const addCard = document.createElement('div');
+    addCard.className = 'card card-add';
+    addCard.innerHTML = '<div><div class="plus">+</div><div>Agregar aplicación</div></div>';
+    addCard.addEventListener('click', ()=> openAppModal());
+    grid.appendChild(addCard);
+
+    emptyState.hidden = apps.length !== 0;
+  }
+
+  function renderChips(){
+    const cats = ['Todas', ...new Set(apps.map(a=>a.categoria).filter(Boolean))];
+    chipsWrap.innerHTML = '';
+    cats.forEach(cat => {
+      const chip = document.createElement('div');
+      chip.className = 'chip' + (cat === activeCategory ? ' active' : '');
+      chip.textContent = cat;
+      chip.addEventListener('click', ()=>{ activeCategory = cat; render(); });
+      chipsWrap.appendChild(chip);
+    });
+  }
+
+  function cardEl(app){
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.setProperty('--cat-color', catColor(app.categoria));
+    card.innerHTML =
+      '<div class="card-top">' +
+        '<div class="card-icon">' + (app.icono || '🔗') + '</div>' +
+        '<div class="card-actions">' +
+          '<div class="icon-btn pin-btn ' + (app.autoAbrir?'pinned':'') + '" title="Fijar">★</div>' +
+          '<div class="icon-btn edit-btn" title="Editar">✎</div>' +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div class="card-name">' + escapeHtml(app.nombre) + '</div>' +
+        '<div class="card-url">' + escapeHtml(app.url.replace(/^https?:\/\//,'')) + '</div>' +
+      '</div>' +
+      '<div class="card-foot">' +
+        '<span class="cat-tag">' + escapeHtml(app.categoria||'General') + '</span>' +
+        (app.autoAbrir ? '<span class="pin-star">★ fijada</span>' : '<span></span>') +
+      '</div>';
+
+    card.addEventListener('click', (e)=>{
+      if(e.target.closest('.card-actions')) return;
+      window.open(normalizeUrl(app.url), '_blank');
+    });
+    card.querySelector('.pin-btn').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      app.autoAbrir = !app.autoAbrir;
+      persistUpdate(app);
+      render();
+    });
+    card.querySelector('.edit-btn').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      openAppModal(app);
+    });
+    return card;
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  // ---------- CRUD ----------
+  async function persistCreate(app){
+    if(connected){
+      try{
+        const res = await postRemote('create', app);
+        app.id = res.id;
+      }catch(e){ showToast('Guardado local — no se sincronizó con Sheets'); }
+    } else {
+      app.id = 'local_' + Date.now();
+    }
+    apps.push(app);
+    saveLocal();
+  }
+  async function persistUpdate(app){
+    saveLocal();
+    if(connected){
+      try{ await postRemote('update', app); }
+      catch(e){ showToast('No se pudo sincronizar el cambio'); }
+    }
+  }
+  async function persistDelete(id){
+    apps = apps.filter(a => a.id !== id);
+    saveLocal();
+    if(connected){
+      try{ await postRemote('delete', {id}); }
+      catch(e){ showToast('No se pudo sincronizar la eliminación'); }
+    }
+  }
+
+  // ---------- app modal ----------
+  const appModalBackdrop = document.getElementById('appModalBackdrop');
+  const appForm = document.getElementById('appForm');
+  const modalTitle = document.getElementById('modalTitle');
+  const fNombre = document.getElementById('fNombre');
+  const fUrl = document.getElementById('fUrl');
+  const fIcono = document.getElementById('fIcono');
+  const fCategoria = document.getElementById('fCategoria');
+  const fAutoAbrir = document.getElementById('fAutoAbrir');
+  const appIdField = document.getElementById('appId');
+  const btnDelete = document.getElementById('btnDelete');
+
+  function openAppModal(app){
+    appForm.reset();
+    document.getElementById('catList').innerHTML =
+      [...new Set(apps.map(a=>a.categoria).filter(Boolean))]
+        .map(c=>'<option value="'+escapeHtml(c)+'">').join('');
+    if(app){
+      modalTitle.textContent = 'Editar aplicación';
+      appIdField.value = app.id;
+      fNombre.value = app.nombre;
+      fUrl.value = app.url;
+      fIcono.value = app.icono;
+      fCategoria.value = app.categoria;
+      fAutoAbrir.checked = app.autoAbrir;
+      btnDelete.hidden = false;
+    } else {
+      modalTitle.textContent = 'Agregar aplicación';
+      appIdField.value = '';
+      btnDelete.hidden = true;
+    }
+    appModalBackdrop.hidden = false;
+  }
+  function closeAppModal(){ appModalBackdrop.hidden = true; }
+
+  document.getElementById('btnAdd').addEventListener('click', ()=> openAppModal());
+  document.getElementById('btnCancelApp').addEventListener('click', closeAppModal);
+  appModalBackdrop.addEventListener('click', (e)=>{ if(e.target === appModalBackdrop) closeAppModal(); });
+
+  appForm.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const id = appIdField.value;
+    const data = {
+      id: id || undefined,
+      nombre: fNombre.value.trim(),
+      url: normalizeUrl(fUrl.value.trim()),
+      icono: fIcono.value.trim() || '🔗',
+      categoria: fCategoria.value.trim() || 'General',
+      autoAbrir: fAutoAbrir.checked
+    };
+    if(id){
+      const existing = apps.find(a=>a.id === id);
+      Object.assign(existing, data);
+      await persistUpdate(existing);
+    } else {
+      await persistCreate(data);
+    }
+    closeAppModal();
+    render();
+  });
+
+  btnDelete.addEventListener('click', async ()=>{
+    const id = appIdField.value;
+    if(confirm('¿Eliminar esta aplicación del panel?')){
+      await persistDelete(id);
+      closeAppModal();
+      render();
+    }
+  });
+
+  // ---------- favorites launch ----------
+  document.getElementById('btnFavorites').addEventListener('click', ()=>{
+    const favs = apps.filter(a => a.autoAbrir);
+    if(favs.length === 0){
+      showToast('No tienes aplicaciones fijadas — marca alguna con ★');
+      return;
+    }
+    favs.forEach(a => window.open(normalizeUrl(a.url), '_blank'));
+    showToast('Abriendo ' + favs.length + ' aplicación(es) fijada(s)…');
+  });
+
+  // ---------- config modal ----------
+  const configBackdrop = document.getElementById('configModalBackdrop');
+  const configStatus = document.getElementById('configStatus');
+  const btnSaveConfig = document.getElementById('btnSaveConfig');
+
+  function setConfigStatus(kind, text){
+    configStatus.hidden = false;
+    configStatus.className = 'config-status ' + kind;
+    configStatus.textContent = text;
+  }
+
+  document.getElementById('btnConfig').addEventListener('click', ()=>{
+    document.getElementById('fApiUrl').value = apiUrl;
+    configStatus.hidden = true;
+    configBackdrop.hidden = false;
+  });
+  document.getElementById('btnCancelConfig').addEventListener('click', ()=> configBackdrop.hidden = true);
+  configBackdrop.addEventListener('click', (e)=>{ if(e.target === configBackdrop) configBackdrop.hidden = true; });
+
+  btnSaveConfig.addEventListener('click', async ()=>{
+    const url = document.getElementById('fApiUrl').value.trim();
+    if(!url){ setConfigStatus('err', 'Ingresa una URL válida.'); return; }
+
+    btnSaveConfig.disabled = true;
+    btnSaveConfig.textContent = 'Conectando…';
+    setConfigStatus('info', 'Contactando tu Apps Script…');
+
+    const prevApiUrl = apiUrl;
+    const localAppsBeforeConnect = apps.slice(); // respaldo de lo que ya tenías guardado
+    apiUrl = url;
+
+    try{
+      let remoteApps = await fetchRemote();
+      connected = true;
+      localStorage.setItem(LS_API, apiUrl);
+
+      const localOnly = localAppsBeforeConnect.filter(a => !a.id || String(a.id).startsWith('local_'));
+
+      if(remoteApps.length === 0 && localOnly.length > 0){
+        // La hoja está vacía pero ya tenías apps guardadas en este navegador: las subimos.
+        setConfigStatus('info', 'Subiendo ' + localOnly.length + ' aplicación(es) guardadas en este navegador a Google Sheets…');
+        for(const app of localOnly){
+          try{
+            const res = await postRemote('create', app);
+            app.id = res.id;
+          }catch(err){ /* si una falla, sigue con las demás */ }
+        }
+        remoteApps = await fetchRemote();
+        setConfigStatus('ok', '✓ Conectado — subimos tus ' + remoteApps.length + ' aplicación(es) a Google Sheets.');
+      } else {
+        setConfigStatus('ok', '✓ Conectado — se cargaron ' + remoteApps.length + ' aplicación(es) desde Google Sheets.');
+      }
+
+      apps = remoteApps;
+      saveLocal();
+      updateConnBadge();
+      render();
+      setTimeout(()=>{ configBackdrop.hidden = true; }, 1400);
+    }catch(e){
+      apiUrl = prevApiUrl; // no guardamos una URL que no funcionó
+      apps = localAppsBeforeConnect; // no perdemos lo que ya había
+      connected = false;
+      updateConnBadge();
+      setConfigStatus('err', friendlyConnError(e));
+    }finally{
+      btnSaveConfig.disabled = false;
+      btnSaveConfig.textContent = 'Guardar y conectar';
+    }
+  });
+
+  document.getElementById('btnDisconnect').addEventListener('click', ()=>{
+    apiUrl = '';
+    localStorage.removeItem(LS_API);
+    connected = false;
+    updateConnBadge();
+    configBackdrop.hidden = true;
+    showToast('Desconectado — usando almacenamiento local');
+  });
+
+  // ---------- search ----------
+  searchInput.addEventListener('input', render);
+
+  init();
+})();
+</script>
+</body>
+</html>
